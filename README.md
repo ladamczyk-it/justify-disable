@@ -228,6 +228,27 @@ Adding a disable comment is the quickest way for an AI coding agent to make a li
 
 [qoq](https://qoq.adamczyk.ovh/) runs justify-disable in-process when `qoq.config.js` has `justifyDisable: { severity: 'warn' | 'error' }` (default `'off'`). With `error` an unexplained disable fails `qoq --check`. qoq passes its own config, so `justify-disable.config.*` is not read there, `missingDate` stays off and the scan follows qoq's ESLint and Stylelint file scope. `--skip-justify-disable` skips it for one run. More in [qoq integration](https://justify-disable.adamczyk.ovh/docs/qoq).
 
+## Anonymous usage stats
+
+Opt-in, off until a human says yes. A counted run posts one constant to `https://stats.adamczyk.ovh` and nothing else — every run, every flag combination, byte for byte the same body:
+
+```jsonc
+{ "tool": "justify-disable", "options": [] } // `options` is always empty
+```
+
+Where an outbound POST never leaves the network, the same run counts as a plain image GET instead — `https://adamczyk.ovh/img/stats/pixel.png?tool=justify-disable` — which carries the same single value and nothing more.
+
+So the only thing a send carries is that a run happened, and CLI and API runs count under the same name. Never sent: your code, file names, paths, config contents, violations, the flags you typed, project or package names, or anything identifying the user or machine. Sends are fire-and-forget with a 2s timeout; a failure is swallowed and never affects the exit code.
+
+- **CLI** — asks once, the first time it runs with a TTY on both stdin and stdout, and writes `stats` into your `justify-disable.config.*` (spliced into your own source, so comments and formatting survive). Runs that can't ask — `CI=true`, a pipe, `--json`, or a project with no config file — are never prompted and never counted until `stats: true` is stored.
+- **API** — never prompts, never reads consent from config, and has no default: `stats: boolean` is a required option on `lint()`, and `false` sends nothing.
+
+## Last 12 months usage statistics
+
+Regenerated on each release, for daily updated numbers click on chart or visit [justify-disable.adamczyk.ovh/docs/usage-statistics](https://justify-disable.adamczyk.ovh/docs/usage-statistics).
+
+[![Last 12 months usage statistics](https://justify-disable.adamczyk.ovh/img/stats/justify-disable.png?date=2026-12-06)](https://justify-disable.adamczyk.ovh/img/stats/justify-disable.png)
+
 ## Documentation
 
 [Documentation site](https://justify-disable.adamczyk.ovh/) · [maintainer docs](docs/index.md)
