@@ -22,6 +22,10 @@
     "url": "git+ssh://git@github.com/ladamczyk-it/justify-disable.git"
   },
   "license": "MIT",
+  "author": {
+    "name": "Łukasz Adamczyk",
+    "url": "https://adamczyk.ovh/"
+  },
   "type": "module",
   "exports": {
     ".": {

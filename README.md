@@ -2,7 +2,7 @@
 
 Fail the build on unexplained lint suppressions: every `eslint-disable` and `stylelint-disable` needs a written `@todo` reason directly above it, and that reason can expire on a date, a version or a dependency change. A CLI and a JavaScript API, a guardrail for AI-written and human code, and an optional check inside [qoq](https://qoq.adamczyk.ovh/).
 
-Docs: [justify-disable.adamczyk.ovh](https://justify-disable.adamczyk.ovh/)
+Docs: [justify-disable.adamczyk.ovh](https://justify-disable.adamczyk.ovh/) · Author: [Łukasz Adamczyk](https://adamczyk.ovh/)
 
 ## Rationale
 
