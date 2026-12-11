@@ -57,7 +57,7 @@
     "test:coverage": "npm run test -- --coverage"
   },
   "dependencies": {
-    "@ladamczyk/qoq-utils": "7.4.0",
+    "@ladamczyk/qoq-utils": "7.8.0",
     "cac": "7.1.1",
     "cosmiconfig": "10.0.1",
     "picocolors": "1.1.1",
@@ -66,12 +66,12 @@
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
-    "@ladamczyk/qoq-cli": "7.4.0",
-    "@ladamczyk/qoq-eslint-v9-ts": "7.4.0",
-    "@ladamczyk/qoq-eslint-v9-ts-react": "7.4.0",
-    "@ladamczyk/qoq-jscpd": "7.4.0",
-    "@ladamczyk/qoq-knip": "7.4.0",
-    "@ladamczyk/qoq-prettier-with-json-sort": "7.4.0",
+    "@ladamczyk/qoq-cli": "7.8.0",
+    "@ladamczyk/qoq-eslint-v9-ts": "7.8.0",
+    "@ladamczyk/qoq-eslint-v9-ts-react": "7.8.0",
+    "@ladamczyk/qoq-jscpd": "7.8.0",
+    "@ladamczyk/qoq-knip": "7.8.0",
+    "@ladamczyk/qoq-prettier-with-json-sort": "7.8.0",
     "@types/node": "^22",
     "@types/semver": "7.8.0",
     "@vitest/coverage-v8": "5.1.2",
@@ -79,7 +79,7 @@
     "husky": "9.1.7",
     "npm-run-all2": "9.1.0",
     "rimraf": "6.1.4",
-    "rolldown": "1.4.0",
+    "rolldown": "1.5.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
