@@ -2,11 +2,12 @@
 title: 'Require a reason on eslint-disable: every option compared'
 sidebar_label: 'Alternatives'
 sidebar_position: 1.5
-description: 'How to require a reason on eslint-disable and stylelint-disable: built-in options, eslint-comments, unicorn and justify-disable, and when each one fits.'
+description: 'How to require a reason on eslint-disable, oxlint-disable and stylelint-disable: built-in options, eslint-comments, unicorn and justify-disable.'
 keywords:
   [
     require description eslint-disable,
     eslint-disable reason,
+    oxlint-disable reason,
     stylelint-disable reason,
     reportDescriptionlessDisables,
     eslint-comments require-description,
@@ -15,7 +16,7 @@ keywords:
   ]
 ---
 
-**Short answer:** in ESLint, turn on `@eslint-community/eslint-comments/require-description`, which requires a `-- reason` after every directive. In Stylelint, set `reportDescriptionlessDisables: true`. Reach for justify-disable when you want one check for both linters that runs without either installed, puts the reason in a `@todo` comment above the directive, and can make that reason expire.
+**Short answer:** in ESLint, turn on `@eslint-community/eslint-comments/require-description`, which requires a `-- reason` after every directive. In Stylelint, set `reportDescriptionlessDisables: true`. Reach for justify-disable when you want one check across ESLint, Oxlint and Stylelint that runs without any of them installed, puts the reason in a `@todo` comment above the directive, and can make that reason expire.
 
 ## What the linters already give you
 
@@ -38,16 +39,16 @@ console.log(result);
 
 ## Side by side
 
-| Need                                  | Built-ins and plugins                       | justify-disable                                                |
-| ------------------------------------- | ------------------------------------------- | -------------------------------------------------------------- |
-| Reason required on ESLint disables    | `eslint-comments/require-description`       | yes                                                            |
-| Reason required on Stylelint disables | `reportDescriptionlessDisables`             | yes                                                            |
-| Where the reason goes                 | after `--` on the directive                 | a `@todo` comment on the line above                            |
-| Reason expires                        | no                                          | date, own version, engine, dependency added, removed or ranged |
-| Other directives (`@ts-ignore`, …)    | `additionalDirectives` (ESLint plugin only) | any, through `tools` config                                    |
-| Runs without ESLint or Stylelint      | no                                          | yes, files come from git                                       |
-| Forbid disabling specific rules       | `eslint-comments/no-restricted-disable`     | no                                                             |
-| Remove disables that suppress nothing | `reportUnusedDisableDirectives`             | no                                                             |
+| Need                                     | Built-ins and plugins                       | justify-disable                                                |
+| ---------------------------------------- | ------------------------------------------- | -------------------------------------------------------------- |
+| Reason required on ESLint disables       | `eslint-comments/require-description`       | yes                                                            |
+| Reason required on Stylelint disables    | `reportDescriptionlessDisables`             | yes                                                            |
+| Where the reason goes                    | after `--` on the directive                 | a `@todo` comment on the line above                            |
+| Reason expires                           | no                                          | date, own version, engine, dependency added, removed or ranged |
+| Other directives (`@ts-ignore`, …)       | `additionalDirectives` (ESLint plugin only) | any, through `tools` config                                    |
+| Runs without ESLint, Oxlint or Stylelint | no                                          | yes, files come from git                                       |
+| Forbid disabling specific rules          | `eslint-comments/no-restricted-disable`     | no                                                             |
+| Remove disables that suppress nothing    | `reportUnusedDisableDirectives`             | no                                                             |
 
 The two styles do not mix: justify-disable does not accept a same-line `-- reason`, so a codebase that already uses `require-description` would have to move its reasons into `@todo` comments. See [the rule](./the-rule.md).
 
@@ -59,7 +60,7 @@ The two styles do not mix: justify-disable does not accept a same-line `-- reaso
 
 ## When it fits
 
-- ESLint and Stylelint directives (and `@ts-ignore` or other custom ones) should follow one rule and one report.
+- ESLint, Oxlint and Stylelint directives (and `@ts-ignore` or other custom ones) should follow one rule and one report.
 - A suppression should expire: on a date, when your package reaches a version, or when a dependency is added, removed or upgraded.
 - The check has to run where the linters don't, for example as a fast CI step or as the last thing an [AI coding agent](./ai-agents-and-ci.md) runs before it finishes.
 - You already use [qoq](./qoq.md), where it is one config line.

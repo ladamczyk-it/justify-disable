@@ -2,18 +2,19 @@
 title: 'Expiring @todo conditions for lint disables'
 sidebar_label: 'Todo conditions'
 sidebar_position: 5
-description: 'Make a lint disable expire: @todo conditions on a date, your package version, an engine, or a dependency being added, removed or bumped.'
+description: 'How to expire lint disables with justify-disable: @todo conditions on a date, package version, engine, or a dependency added, removed or bumped.'
 keywords:
   [
     expiring todo comments,
     todo date,
     eslint-disable expire,
+    oxlint-disable,
     dependency version condition,
     unicorn expiring-todo-comments,
   ]
 ---
 
-A `@todo` reason can carry a bracketed condition that expires it, so a lint disable doesn't outlive the reason it was added for. When a condition is met, the directive is reported as `expired` and the run fails until someone looks at it again. The conditions are heavily inspired by unicorn's [`expiring-todo-comments`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/expiring-todo-comments.md) rule. That rule expires `TODO` comments; these expire the reason for an `eslint-disable` or `stylelint-disable` directive, so the suppression itself comes up for review.
+A `@todo` reason can carry a bracketed condition that expires it, so a lint disable doesn't outlive the reason it was added for. When a condition is met, the directive is reported as `expired` and the run fails until someone looks at it again. The conditions are heavily inspired by unicorn's [`expiring-todo-comments`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/expiring-todo-comments.md) rule. That rule expires `TODO` comments; these expire the reason for an `eslint-disable`, `oxlint-disable` or `stylelint-disable` directive, so the suppression itself comes up for review.
 
 ## Syntax
 
