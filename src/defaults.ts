@@ -12,10 +12,16 @@ export const DEFAULT_RULES: Record<TRuleName, TRuleSeverity> = {
 // The reason regexes' bracket body may cross newlines (unlike CONDITION_LIST in todo.ts) so a
 // multi-line list still passes as a reason and parseConditions reports it; `@(?!todo)` keeps it linear.
 // scan.ts compares these by identity for message wording: never clone them.
-export const DEFAULT_TOOLS: Record<'eslint' | 'stylelint', IToolDirectives> = {
+const JS_REASON = /@todo(?:[ \t]*\[(?:[^\]@]|@(?!todo))*\])?[ \t]+[^\s*[]/;
+
+export const DEFAULT_TOOLS: Record<'eslint' | 'oxlint' | 'stylelint', IToolDirectives> = {
   eslint: {
     directive: /(?:\/\/|\/\*)\s*(eslint-disable(?:-next-line|-line)?)(?=\s|\*\/|$)/gm,
-    reason: /@todo(?:[ \t]*\[(?:[^\]@]|@(?!todo))*\])?[ \t]+[^\s*[]/,
+    reason: JS_REASON,
+  },
+  oxlint: {
+    directive: /(?:\/\/|\/\*)\s*(oxlint-disable(?:-next-line|-line)?)(?=\s|\*\/|$)/gm,
+    reason: JS_REASON,
   },
   stylelint: {
     directive: /(?:\/\/|\/\*)\s*(stylelint-disable(?:-next-line|-line)?)(?=\s|\*\/|$)/gm,
@@ -23,19 +29,19 @@ export const DEFAULT_TOOLS: Record<'eslint' | 'stylelint', IToolDirectives> = {
   },
 };
 export const DEFAULT_EXTENSIONS: Record<string, string[]> = {
-  js: ['eslint'],
-  mjs: ['eslint'],
-  cjs: ['eslint'],
-  jsx: ['eslint'],
-  ts: ['eslint'],
-  mts: ['eslint'],
-  cts: ['eslint'],
-  tsx: ['eslint'],
+  js: ['eslint', 'oxlint'],
+  mjs: ['eslint', 'oxlint'],
+  cjs: ['eslint', 'oxlint'],
+  jsx: ['eslint', 'oxlint'],
+  ts: ['eslint', 'oxlint'],
+  mts: ['eslint', 'oxlint'],
+  cts: ['eslint', 'oxlint'],
+  tsx: ['eslint', 'oxlint'],
   css: ['stylelint'],
   scss: ['stylelint'],
   sass: ['stylelint'],
   less: ['stylelint'],
-  vue: ['eslint', 'stylelint'],
-  svelte: ['eslint', 'stylelint'],
-  html: ['eslint', 'stylelint'],
+  vue: ['eslint', 'oxlint', 'stylelint'],
+  svelte: ['eslint', 'oxlint', 'stylelint'],
+  html: ['eslint', 'oxlint', 'stylelint'],
 };

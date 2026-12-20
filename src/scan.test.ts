@@ -6,6 +6,8 @@ import { scanSource } from './scan.ts';
 const noPackageJson = () => null;
 const scanEslint = (source: string) =>
   scanSource(source, 'a.ts', ['eslint'], DEFAULT_TOOLS, DEFAULT_RULES, noPackageJson);
+const scanOxlint = (source: string) =>
+  scanSource(source, 'a.ts', ['oxlint'], DEFAULT_TOOLS, DEFAULT_RULES, noPackageJson);
 const scanStylelint = (source: string) =>
   scanSource(source, 'a.css', ['stylelint'], DEFAULT_TOOLS, DEFAULT_RULES, noPackageJson);
 const directive = 'eslint-disable-next-line no-console\nfoo();';
@@ -174,6 +176,91 @@ describe('scanSource', () => {
   });
 });
 
+describe('scanSource oxlint', () => {
+  it.each([
+    ['// oxlint-disable-next-line no-console\nfoo();', 'oxlint-disable-next-line', 1],
+    ['foo(); // oxlint-disable-line no-console', 'oxlint-disable-line', 8],
+    ['/* oxlint-disable no-console */', 'oxlint-disable', 1],
+    ['/*oxlint-disable*/', 'oxlint-disable', 1],
+    ['/* oxlint-disable-next-line no-console */', 'oxlint-disable-next-line', 1],
+    ['/* oxlint-disable-line no-console */', 'oxlint-disable-line', 1],
+  ])('flags unjustified oxlint directive: %s', (source, name, column) => {
+    expect(scanOxlint(source)).toStrictEqual([
+      {
+        path: 'a.ts',
+        line: 1,
+        column,
+        directive: name,
+        tool: 'oxlint',
+        rule: 'missingReason',
+        severity: 'error',
+        message: `${name} has no @todo reason above it`,
+      },
+    ]);
+  });
+
+  it.each([
+    ['line comment above next-line', '// @todo legacy\n// oxlint-disable-next-line no-console'],
+    [
+      'line comment above disable-line',
+      '// @todo legacy\nfoo(); // oxlint-disable-line no-console',
+    ],
+    [
+      'block comment above block disable',
+      '/**\n * @todo legacy\n */\n/* oxlint-disable no-console */',
+    ],
+    ['JSX comment above next-line', '{/* @todo legacy */}\n// oxlint-disable-next-line no-console'],
+  ])('accepts oxlint %s', (_name, source) => {
+    expect(scanOxlint(source)).toStrictEqual([]);
+  });
+
+  it.each(['// oxlint-enable', '// oxlint-disable-foo', '/** oxlint-disable */'])(
+    'ignores %s',
+    (text) => {
+      expect(scanOxlint(text)).toStrictEqual([]);
+    }
+  );
+
+  it.each(['// @todo', '// @todo [2999-01-01]'])(
+    'reports an oxlint @todo without a reason: %s',
+    (comment) => {
+      expect(scanOxlint(`${comment}\n// oxlint-disable-next-line no-console`)).toMatchObject([
+        {
+          tool: 'oxlint',
+          rule: 'missingReason',
+          message: 'oxlint-disable-next-line has a @todo without a reason',
+        },
+      ]);
+    }
+  );
+
+  it('reports mixed eslint-disable and oxlint-disable directives in the same file', () => {
+    const source = [
+      '// eslint-disable-next-line no-console',
+      'a();',
+      '// @todo keep temporarily',
+      '// oxlint-disable-next-line no-debugger',
+      'b();',
+      '/* oxlint-disable eqeqeq */',
+    ].join('\n');
+    const violations = scanSource(
+      source,
+      'a.ts',
+      ['eslint', 'oxlint'],
+      DEFAULT_TOOLS,
+      DEFAULT_RULES,
+      noPackageJson
+    );
+
+    expect(
+      violations.map(({ tool, directive: name, line }) => ({ tool, directive: name, line }))
+    ).toStrictEqual([
+      { tool: 'eslint', directive: 'eslint-disable-next-line', line: 1 },
+      { tool: 'oxlint', directive: 'oxlint-disable', line: 6 },
+    ]);
+  });
+});
+
 describe('scanSource conditions', () => {
   const scanWithRules = (
     source: string,
@@ -259,26 +346,81 @@ describe('scanSource conditions', () => {
 
     expect(readPackageJson).not.toHaveBeenCalled();
   });
+
+  it('reports expired date, expired version, and invalidCondition on oxlint directives', () => {
+    const readPkg = () => ({ version: '2.0.0' });
+    const expiredDate = scanSource(
+      '// @todo [2020-01-01] drop it\n// oxlint-disable-next-line no-console',
+      'a.ts',
+      ['oxlint'],
+      DEFAULT_TOOLS,
+      DEFAULT_RULES,
+      readPkg
+    );
+    expect(expiredDate).toMatchObject([
+      {
+        tool: 'oxlint',
+        rule: 'expired',
+        severity: 'error',
+        message: 'oxlint-disable-next-line has an expired @todo condition [2020-01-01]',
+      },
+    ]);
+
+    const expiredVersion = scanSource(
+      '// @todo [>=2.0.0] drop it\n/* oxlint-disable no-console */',
+      'a.ts',
+      ['oxlint'],
+      DEFAULT_TOOLS,
+      DEFAULT_RULES,
+      readPkg
+    );
+    expect(expiredVersion).toMatchObject([
+      {
+        tool: 'oxlint',
+        rule: 'expired',
+        severity: 'error',
+        message: 'oxlint-disable has an expired @todo condition [>=2.0.0]',
+      },
+    ]);
+
+    const invalid = scanSource(
+      '// @todo [foo bar] drop it\nfoo(); // oxlint-disable-line no-console',
+      'a.ts',
+      ['oxlint'],
+      DEFAULT_TOOLS,
+      DEFAULT_RULES,
+      readPkg
+    );
+    expect(invalid).toHaveLength(1);
+    expect(invalid[0]).toMatchObject({
+      tool: 'oxlint',
+      rule: 'invalidCondition',
+      severity: 'error',
+    });
+    expect(invalid[0]?.message).toMatch(
+      /^oxlint-disable-line has an invalid @todo condition \[foo bar\]: /
+    );
+  });
 });
 
 describe('DEFAULT_EXTENSIONS', () => {
   it('maps exactly the fifteen contract extensions', () => {
     expect(DEFAULT_EXTENSIONS).toStrictEqual({
-      html: ['eslint', 'stylelint'],
-      svelte: ['eslint', 'stylelint'],
-      vue: ['eslint', 'stylelint'],
+      html: ['eslint', 'oxlint', 'stylelint'],
+      svelte: ['eslint', 'oxlint', 'stylelint'],
+      vue: ['eslint', 'oxlint', 'stylelint'],
       less: ['stylelint'],
       sass: ['stylelint'],
       scss: ['stylelint'],
       css: ['stylelint'],
-      tsx: ['eslint'],
-      cts: ['eslint'],
-      mts: ['eslint'],
-      ts: ['eslint'],
-      jsx: ['eslint'],
-      cjs: ['eslint'],
-      mjs: ['eslint'],
-      js: ['eslint'],
+      tsx: ['eslint', 'oxlint'],
+      cts: ['eslint', 'oxlint'],
+      mts: ['eslint', 'oxlint'],
+      ts: ['eslint', 'oxlint'],
+      jsx: ['eslint', 'oxlint'],
+      cjs: ['eslint', 'oxlint'],
+      mjs: ['eslint', 'oxlint'],
+      js: ['eslint', 'oxlint'],
     });
   });
 });
