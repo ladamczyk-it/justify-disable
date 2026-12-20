@@ -1,6 +1,6 @@
 {
   "name": "@ladamczyk/justify-disable",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Fail the build on unexplained lint suppressions: every eslint-disable, oxlint-disable and stylelint-disable needs a written @todo reason that can expire. A guardrail for AI-written and human code.",
   "keywords": [
     "cli",
