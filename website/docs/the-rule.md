@@ -2,9 +2,17 @@
 title: 'When a lint disable counts as justified'
 sidebar_label: 'The rule'
 sidebar_position: 2
-description: 'What counts as a @todo reason above an eslint-disable or stylelint-disable directive: the defaults, what a run scans and the known limits.'
+description: 'How justify-disable checks @todo reasons above eslint-disable, oxlint-disable and stylelint-disable directives: defaults, scope and limits.'
 keywords:
-  [eslint-disable reason, stylelint-disable, lint suppression, todo comment, justify eslint-disable]
+  [
+    justify-disable,
+    eslint-disable reason,
+    oxlint-disable,
+    stylelint-disable,
+    lint suppression,
+    todo comment,
+    justify eslint-disable,
+  ]
 ---
 
 The comment ending on the line directly above a disable directive must contain `@todo <text>` (case-sensitive).
@@ -30,17 +38,34 @@ Directives checked:
 - `eslint-disable`
 - `eslint-disable-next-line`
 - `eslint-disable-line`
+- `oxlint-disable`
+- `oxlint-disable-next-line`
+- `oxlint-disable-line`
 - `stylelint-disable`
 - `stylelint-disable-next-line`
 - `stylelint-disable-line`
 
 Extensions and the tools applied to them:
 
-| Extension                                            | Tools                 |
-| ---------------------------------------------------- | --------------------- |
-| `js`, `mjs`, `cjs`, `jsx`, `ts`, `mts`, `cts`, `tsx` | `eslint`              |
-| `css`, `scss`, `sass`, `less`                        | `stylelint`           |
-| `vue`, `svelte`, `html`                              | `eslint`, `stylelint` |
+| Extension                                            | Tools                           |
+| ---------------------------------------------------- | ------------------------------- |
+| `js`, `mjs`, `cjs`, `jsx`, `ts`, `mts`, `cts`, `tsx` | `eslint`, `oxlint`              |
+| `css`, `scss`, `sass`, `less`                        | `stylelint`                     |
+| `vue`, `svelte`, `html`                              | `eslint`, `oxlint`, `stylelint` |
+
+Because `oxlint` is a separate tool entry from `eslint`, custom `provider` callers can select `tools: ['oxlint']` for Oxlint-only repos, or `tools: ['eslint', 'oxlint']` when running Oxlint with `respectEslintDisableDirectives: true` (or alongside ESLint).
+
+Running `justify-disable` on a file with an unexplained `oxlint-disable-next-line` directive prints the violation and exits `1`:
+
+```bash
+npx justify-disable src/app.ts
+```
+
+```text
+✖ src/app.ts:1:1  oxlint-disable-next-line has no @todo reason above it
+
+1 unjustified disable directive(s) found.
+```
 
 ## Scope
 

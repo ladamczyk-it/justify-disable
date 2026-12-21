@@ -11,11 +11,11 @@
 [![Homepage](https://img.shields.io/github/package-json/homepage/ladamczyk-it/justify-disable?label=Homepage&color=orange&style=plastic)](https://justify-disable.adamczyk.ovh/)
 [![Author](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fladamczyk-it%2Fjustify-disable%2Frefs%2Fheads%2Fmain%2Fpackage.json&query=%24.author.name&label=Author&color=orange&style=plastic)](https://adamczyk.ovh/)
 
-Fail the build on unexplained lint suppressions: every `eslint-disable` and `stylelint-disable` needs a written `@todo` reason directly above it, and that reason can expire on a date, a version or a dependency change. A CLI and a JavaScript API, a guardrail for AI-written and human code, and an optional check inside [qoq](https://qoq.adamczyk.ovh/).
+Fail the build on unexplained lint suppressions: every `eslint-disable`, `oxlint-disable` and `stylelint-disable` needs a written `@todo` reason directly above it, and that reason can expire on a date, a version or a dependency change. A CLI and a JavaScript API, a guardrail for AI-written and human code, and an optional check inside [qoq](https://qoq.adamczyk.ovh/).
 
 ## Rationale
 
-Suppressions without a stated reason rot: nobody remembers why a rule was switched off, so nobody dares to switch it back on. `justify-disable` fails when an `eslint-disable` or `stylelint-disable` directive has no `@todo <reason>` comment directly above it.
+Suppressions without a stated reason rot: nobody remembers why a rule was switched off, so nobody dares to switch it back on. `justify-disable` fails when an `eslint-disable`, `oxlint-disable` or `stylelint-disable` directive has no `@todo <reason>` comment directly above it.
 
 It is heavily inspired by unicorn's [`expiring-todo-comments`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/expiring-todo-comments.md). A `@todo` can carry a bracketed condition (`@todo [2030-01-01] …`) that expires it: a date, the project's own version, an engine or dependency range, or a dependency being added or removed. See [todo conditions](docs/todo-conditions.md).
 
@@ -56,17 +56,22 @@ Directives checked:
 - `eslint-disable`
 - `eslint-disable-next-line`
 - `eslint-disable-line`
+- `oxlint-disable`
+- `oxlint-disable-next-line`
+- `oxlint-disable-line`
 - `stylelint-disable`
 - `stylelint-disable-next-line`
 - `stylelint-disable-line`
 
 Extensions and the tools applied to them:
 
-| Extension                                            | Tools                 |
-| ---------------------------------------------------- | --------------------- |
-| `js`, `mjs`, `cjs`, `jsx`, `ts`, `mts`, `cts`, `tsx` | `eslint`              |
-| `css`, `scss`, `sass`, `less`                        | `stylelint`           |
-| `vue`, `svelte`, `html`                              | `eslint`, `stylelint` |
+| Extension                                            | Tools                           |
+| ---------------------------------------------------- | ------------------------------- |
+| `js`, `mjs`, `cjs`, `jsx`, `ts`, `mts`, `cts`, `tsx` | `eslint`, `oxlint`              |
+| `css`, `scss`, `sass`, `less`                        | `stylelint`                     |
+| `vue`, `svelte`, `html`                              | `eslint`, `oxlint`, `stylelint` |
+
+Because `oxlint` is a separate tool entry from `eslint`, custom `provider` callers can select `tools: ['oxlint']` for Oxlint-only repos, or `tools: ['eslint', 'oxlint']` when running Oxlint with `respectEslintDisableDirectives: true` (or alongside ESLint).
 
 ### Scope
 
@@ -116,7 +121,7 @@ export default {
 
 Both merge over the defaults:
 
-- `tools` is merged by key over `DEFAULT_TOOLS`: a new key adds a tool, an existing key (`eslint`, `stylelint`) replaces that tool. Each tool is `{ directive, reason }`: `directive` is a regex whose capture group 1 is the directive name, `reason` is tested against the comment above (delimiters included).
+- `tools` is merged by key over `DEFAULT_TOOLS`: a new key adds a tool, an existing key (`eslint`, `oxlint`, `stylelint`) replaces that tool. Each tool is `{ directive, reason }`: `directive` is a regex whose capture group 1 is the directive name, `reason` is tested against the comment above (delimiters included).
 - `extensions` is merged by key over `DEFAULT_EXTENSIONS`: a key (extension without the dot, lowercase) replaces that entry; every other extension keeps its default. Tool names must exist in `tools`, otherwise `unknown tool "<name>"` is thrown.
 
 Because a key replaces the whole entry, extending one means spreading the default. Example: also check `@ts-ignore` in TypeScript files.

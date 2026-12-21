@@ -22,6 +22,8 @@ describe('resolveConfig', () => {
 
     expect(resolved.tools.eslint?.directive.source).toBe(DEFAULT_TOOLS.eslint.directive.source);
     expect(resolved.tools.eslint?.reason).toBe(DEFAULT_TOOLS.eslint.reason);
+    expect(resolved.tools.oxlint?.directive.source).toBe(DEFAULT_TOOLS.oxlint.directive.source);
+    expect(resolved.tools.oxlint?.reason).toBe(DEFAULT_TOOLS.oxlint.reason);
     expect(resolved.tools.stylelint?.reason).toBe(DEFAULT_TOOLS.stylelint.reason);
     expect(resolved.extensions).toStrictEqual(DEFAULT_EXTENSIONS);
     expect(resolved.ignorePatterns).toStrictEqual([]);
@@ -31,7 +33,7 @@ describe('resolveConfig', () => {
   it('adds a custom tool with normalised flags without mutating the input', () => {
     const resolved = resolveConfig({ tools: { ts: tsTool } });
 
-    expect(Object.keys(resolved.tools)).toStrictEqual(['eslint', 'stylelint', 'ts']);
+    expect(Object.keys(resolved.tools)).toStrictEqual(['eslint', 'oxlint', 'stylelint', 'ts']);
     expect(resolved.tools.ts?.directive.flags).toBe('g');
     expect(resolved.tools.ts?.reason.flags).toBe('');
     expect(tsTool.directive.flags).toBe('');
@@ -42,7 +44,7 @@ describe('resolveConfig', () => {
     const resolved = resolveConfig({ extensions: { ts: ['eslint', 'ts'] }, tools: { ts: tsTool } });
 
     expect(resolved.extensions.ts).toStrictEqual(['eslint', 'ts']);
-    expect(resolved.extensions.tsx).toStrictEqual(['eslint']);
+    expect(resolved.extensions.tsx).toStrictEqual(['eslint', 'oxlint']);
   });
 
   it('throws on an extension naming an unknown tool', () => {
@@ -78,9 +80,9 @@ describe('selectFiles', () => {
         resolved
       )
     ).toStrictEqual([
-      { path: 'src/a.TS', tools: ['eslint'] },
+      { path: 'src/a.TS', tools: ['eslint', 'oxlint'] },
       { path: 'b.scss', tools: ['stylelint'] },
-      { path: 'App.vue', tools: ['eslint', 'stylelint'] },
+      { path: 'App.vue', tools: ['eslint', 'oxlint', 'stylelint'] },
     ]);
   });
 
@@ -116,7 +118,7 @@ describe('selectFiles', () => {
         ],
         resolved
       )
-    ).toStrictEqual([{ path: 'src/fixtures-a.ts', tools: ['eslint'] }]);
+    ).toStrictEqual([{ path: 'src/fixtures-a.ts', tools: ['eslint', 'oxlint'] }]);
   });
 
   it('throws on an absolute path', () => {

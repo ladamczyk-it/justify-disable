@@ -1,54 +1,62 @@
 # Justify-disable
 
-> Justify-disable (@ladamczyk/justify-disable) is a CLI and JavaScript API that fails the build when an eslint-disable or stylelint-disable directive has no written @todo reason directly above it. A reason can expire on a date, a version or a dependency change. It is a guardrail against AI coding agents and people silencing lint rules without saying why, and an optional check inside qoq.
+> Justify-disable (`@ladamczyk/justify-disable`) is a CLI and JavaScript API that fails the build when an `eslint-disable`, `oxlint-disable` or `stylelint-disable` directive has no written `@todo` reason directly above it. Reasons can expire on a date, version, engine or dependency change; built as a guardrail for AI coding agents and CI, and an optional check inside qoq.
 
 Full docs: https://justify-disable.adamczyk.ovh/llms-full.txt (each page also as Markdown at <page URL>.md)
 
-Install and run: `npm install --save-dev @ladamczyk/justify-disable` then `npx justify-disable`, or `npx @ladamczyk/justify-disable`. Needs Node ^22.22.2, ^24.15.0 or >=26, npm 10+, and a git repository (files come from `git ls-files`, respecting .gitignore) unless a custom provider is configured. It does not need ESLint or Stylelint installed.
+Install and run: `npm install --save-dev @ladamczyk/justify-disable` then `npx justify-disable`, or run directly with `npx @ladamczyk/justify-disable`. Requires Node `^22.22.2`, `^24.15.0` or `>=26`, npm 10+, and a git repository (`git ls-files`, tracked and untracked respecting `.gitignore`) unless a custom `provider` is set. Needs no ESLint, Oxlint or Stylelint installed.
 
-The rule: the comment ending on the line directly above a disable directive must contain `@todo <reason>` (case-sensitive). A same-line `-- reason` does not count, and a blank line breaks the link. Stylelint reasons must be a `/* */` block comment. `@todo [conditions]` with no prose after it is reported as missingReason.
+The rule: the comment ending on the line directly above a disable directive must contain `@todo <reason>` (case-sensitive). JS-family files accept `//`, `/* */` and JSX `{/* */}`; Stylelint reasons must be `/* */` block comments.
 
-Example:
 ```ts
 // @todo [2030-01-01] Legacy SDK returns any; type it after the v3 upgrade.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const response: any = await legacyCall();
 ```
 
-Directives checked by default: eslint-disable, eslint-disable-next-line, eslint-disable-line, stylelint-disable, stylelint-disable-next-line, stylelint-disable-line. Others (for example @ts-ignore) need a custom `tools` entry. Extensions: js, mjs, cjs, jsx, ts, mts, cts, tsx for ESLint; css, scss, sass, less for Stylelint; vue, svelte, html for both.
+Default directives and extensions:
 
-Todo conditions, in brackets after @todo, comma-separated, on one line: a date `2030-01-01` (expires after that day, UTC), the package's own version `<2.0.0`, `engine:node@>=20`, `+dep` (dependency added), `-dep` (dependency removed), `dep@^5` (lowest declared version satisfies the range). A met condition is reported as expired.
+- Directives: `eslint-disable`, `eslint-disable-next-line`, `eslint-disable-line`, `oxlint-disable`, `oxlint-disable-next-line`, `oxlint-disable-line`, `stylelint-disable`, `stylelint-disable-next-line`, `stylelint-disable-line`. Others (e.g. `@ts-ignore`) need a custom `tools` entry.
+- Extensions: `js`, `mjs`, `cjs`, `jsx`, `ts`, `mts`, `cts`, `tsx` (`eslint`, `oxlint`); `css`, `scss`, `sass`, `less` (`stylelint`); `vue`, `svelte`, `html` (`eslint`, `oxlint`, `stylelint`). Because `oxlint` is separate from `eslint`, custom `provider` callers can select `tools: ['oxlint']` or `tools: ['eslint', 'oxlint']`.
 
-CLI: `justify-disable [...pathspecs]`, `--json`, `--concurrency <n>` (default 64), `-h`. Exit codes: 0 no error-severity violation (warnings may print); 1 at least one error-severity violation; 2 any other error (bad config, not a git repository, unmatched pathspec).
+Expiring `@todo` conditions (comma-separated in brackets on one line directly after `@todo`): date `2030-01-01` (expires after that UTC day; never reads `package.json`), own version `<2.0.0`, `engine:node@>=20`, `+pkg` (in `dependencies` or `devDependencies`), `-pkg` (in neither), `pkg@^5` (lowest declared range version satisfies `^5`). Prereleases included; at most one date and one own-version range per bracket. Met -> `expired`; invalid -> `invalidCondition`.
 
-JSON (`--json`): `{ passed, scanned, violations: [{ path, line, column, directive, tool, rule, severity, message }] }`, line and column 1-based; on failure `{ passed: false, error }`. No schema version field. Runs with --json, CI=true or no terminal never prompt.
+CLI and exit codes:
 
-Config: `justify-disable.config.ts` (or .js, .mjs, .cjs), found up to the nearest package.json, default-exporting an object with optional `tools`, `extensions`, `ignorePatterns`, `concurrency`, `rules`, `provider`, `stats`. Rules and default severities: missingReason error, expired error, invalidCondition error, missingDate off; each can be error, warn or off.
+- `justify-disable [...pathspecs]`, `--json`, `--concurrency <n>` (positive integer, default `64`), `-h`.
+- Exit codes: `0` no `error`-severity violations (warnings may print); `1` at least one `error`-severity violation; `2` any other error (bad config, not a git repo, unmatched pathspec, invalid `package.json`).
+- JSON (`--json`): `{ passed, scanned, violations: [{ path, line, column, directive, tool, rule, severity, message }] }` (1-based `line`/`column`); on failure `{ passed: false, error }`. No schema version field. Runs with `--json`, `CI=true` or non-TTY never prompt.
 
-JavaScript API (ESM, TypeScript types included): `lint({ paths?, config?, concurrency?, stats })` resolves to `{ passed, scanned, violations }`; `stats` is a required boolean and the API never prompts. `format(result, json?)` renders text or JSON. Also `loadConfig`, `gitProvider`, `DEFAULT_CONFIG_FILES`, `DEFAULT_TOOLS`, `DEFAULT_EXTENSIONS`, `DEFAULT_CONCURRENCY`, `DEFAULT_RULES` and their types.
+Config: `justify-disable.config.ts`, `.js`, `.mjs` or `.cjs` (searched up to the nearest `package.json` or `package.yaml`), default-exporting an object with optional `tools`, `extensions`, `ignorePatterns`, `concurrency`, `rules`, `provider` and `stats`. Rules: `missingReason` (`error`), `expired` (`error`), `invalidCondition` (`error`), `missingDate` (`off`); values `'error' | 'warn' | 'off'`.
 
-qoq: enable with `justifyDisable: { severity: 'warn' | 'error' }` in qoq.config.js (default off). error fails `qoq --check`, warn reports only. qoq passes its own config, so justify-disable.config is not read there; missingDate stays off; the scan follows qoq's ESLint and Stylelint file scope; `--skip-justify-disable` skips it; `--json` writes justify-disable-report.json, which the /qoq fix skill reads.
+JavaScript API (`@ladamczyk/justify-disable`, ESM + TypeScript types): `lint({ paths?, config?, concurrency?, json?, stats })` resolves to `{ passed, scanned, violations }` (`stats` is required; `config` skips file discovery; never prompts); `format(result, json?)` renders text or JSON. Also exports `loadConfig`, `gitProvider`, `DEFAULT_CONFIG_FILES`, `DEFAULT_TOOLS`, `DEFAULT_EXTENSIONS`, `DEFAULT_CONCURRENCY`, `DEFAULT_RULES` and types `IToolDirectives`, `IProvidedFile`, `IProviderContext`, `TFileProvider`, `IJustifyDisableConfig`, `ILintOptions`, `IViolation`, `ILintResult`, `TRuleName`, `TRuleSeverity`.
 
-Compared with eslint-comments/require-description (reason after `--` in the same comment, ESLint only, no expiry) and unicorn/expiring-todo-comments (expiring conditions for TODO comments, not for disable directives): justify-disable checks ESLint and Stylelint directives outside the linters and lets the reason expire. Built-ins: ESLint accepts a same-line `-- reason` but cannot require one; Stylelint's `reportDescriptionlessDisables` requires it for Stylelint disables. justify-disable does not accept a same-line `-- reason`.
+Limits and gotchas:
 
-Usage statistics: opt-in; the answer is stored as `stats` in the project config. With `stats: true` stored, every CLI run counts, CI included; only the tool name is sent.
+- Same-line `-- reason` does not count, a blank line breaks the link, and `@todo [conditions]` without prose reports `missingReason`.
+- Textual scan (not AST): directives in string literals are flagged (exclude with `ignorePatterns`). HTML `<!-- eslint-disable -->` is not in defaults (`html` scans `//` and `/* */` only).
+- `tools` and `extensions` merge by key, replacing the whole entry (spread `DEFAULT_EXTENSIONS.<ext>` to add a tool).
+- `ignorePatterns` uses `path.matchesGlob`, not `.gitignore`: patterns without `/` prepend `**/`; directories need `/**` (`dist/**`).
+- Non-date conditions walk up to the nearest `package.json` (can leave project root) and exit `2` on invalid JSON; `0.0.0` projects compare own-version ranges against `0.0.0`.
+- Unlike `eslint-comments/require-description`, Stylelint `reportDescriptionlessDisables` and `unicorn/expiring-todo-comments`, justify-disable checks ESLint, Oxlint and Stylelint outside the linters with expiring `@todo` reasons, complementing `no-restricted-disable` and `reportUnusedDisableDirectives`.
+- Usage statistics are opt-in (`stats` in `justify-disable.config.*`); with `stats: true`, every CLI run reading that config (CI and `--json` included) sends only `{ "tool": "justify-disable", "options": [] }`.
 
 ## Docs
 
-- [justify-disable: require a reason for every lint disable](https://justify-disable.adamczyk.ovh/docs/): what it does, install, comparison with ESLint rules
-- [Require a reason on eslint-disable: every option compared](https://justify-disable.adamczyk.ovh/docs/alternatives): every option compared, built-ins included, and when you don't need justify-disable
-- [How justify-disable decides a lint disable is justified](https://justify-disable.adamczyk.ovh/docs/the-rule): what counts as a reason, defaults, scope and limits
-- [justify-disable CLI options and exit codes](https://justify-disable.adamczyk.ovh/docs/cli): pathspecs, --json, --concurrency and exit codes
-- [justify-disable configuration file reference](https://justify-disable.adamczyk.ovh/docs/configuration): tools, extensions, ignorePatterns, concurrency, rules and provider
-- [Expiring @todo conditions for lint disables](https://justify-disable.adamczyk.ovh/docs/todo-conditions): date, version, engine and dependency conditions
-- [justify-disable JavaScript API](https://justify-disable.adamczyk.ovh/docs/javascript-api): lint(), format() and the other exports
-- [justify-disable for AI coding agents and CI](https://justify-disable.adamczyk.ovh/docs/ai-agents-and-ci): JSON shape, exit codes and an AGENTS.md snippet
-- [justify-disable in qoq](https://justify-disable.adamczyk.ovh/docs/qoq): enabling it in qoq --check and how /qoq fix reports it
+- [Require a reason for every lint disable](https://justify-disable.adamczyk.ovh/docs/): what justify-disable does, install steps and comparison with ESLint rules
+- [Require a reason on eslint-disable: every option compared](https://justify-disable.adamczyk.ovh/docs/alternatives): built-in ESLint and Stylelint options, eslint-comments, unicorn and when justify-disable fits
+- [When a lint disable counts as justified](https://justify-disable.adamczyk.ovh/docs/the-rule): how justify-disable checks `@todo` reasons above eslint-disable, oxlint-disable and stylelint-disable directives, defaults, scope and limits
+- [CLI options and exit codes](https://justify-disable.adamczyk.ovh/docs/cli): pathspecs, `--json`, `--concurrency` and exit codes 0, 1 and 2
+- [Configuration file reference](https://justify-disable.adamczyk.ovh/docs/configuration): `justify-disable.config.ts` options for tools, custom directives like `@ts-ignore`, extensions, `ignorePatterns`, rules and providers
+- [Expiring @todo conditions for lint disables](https://justify-disable.adamczyk.ovh/docs/todo-conditions): date, package version, engine and dependency conditions, invalid conditions and `package.json` lookup
+- [JavaScript API: lint() and format()](https://justify-disable.adamczyk.ovh/docs/javascript-api): calling `lint()` and `format()` from Node, passing config directly and all exports
+- [Lint suppression guardrail for AI agents and CI](https://justify-disable.adamczyk.ovh/docs/ai-agents-and-ci): JSON output shape, exit codes, GitHub Actions job and an `AGENTS.md` snippet
+- [qoq integration](https://justify-disable.adamczyk.ovh/docs/qoq): enabling `justifyDisable` in `qoq.config.js`, standalone differences and `/qoq fix` reports
 
 ## Optional
 
-- [justify-disable usage statistics](https://justify-disable.adamczyk.ovh/docs/usage-statistics): the opt-in prompt and exactly what is sent
+- [Usage statistics and privacy](https://justify-disable.adamczyk.ovh/docs/usage-statistics): opt-in consent, the payload sent, what is never sent and CI behavior
 - [GitHub repository](https://github.com/ladamczyk-it/justify-disable): source, issues and CHANGELOG.md
-- [npm package](https://www.npmjs.com/package/@ladamczyk/justify-disable): @ladamczyk/justify-disable
+- [npm package](https://www.npmjs.com/package/@ladamczyk/justify-disable): `@ladamczyk/justify-disable`
 - [Author's tools](https://adamczyk.ovh/llms.txt): hub llms.txt listing qoq and its sibling tools
 - [qoq](https://qoq.adamczyk.ovh/): the JavaScript/TypeScript quality suite that runs justify-disable as an optional check of qoq --check (justifyDisable: { severity } in qoq.config.js); details on https://justify-disable.adamczyk.ovh/docs/qoq

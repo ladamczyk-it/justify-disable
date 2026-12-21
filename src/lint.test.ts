@@ -161,6 +161,26 @@ describe('lint with a provider', () => {
     expect(result).toStrictEqual({ passed: true, scanned: 1, violations: [] });
   });
 
+  it('supports selecting oxlint alone or alongside eslint', async () => {
+    await write('a.ts', '// eslint-disable-next-line a\nx;\n// oxlint-disable-next-line b\ny;\n');
+    const oxlintOnly = await lint({
+      stats: false,
+      config: { provider: () => [{ path: 'a.ts', tools: ['oxlint'] }] },
+    });
+    expect(oxlintOnly.violations.map(({ tool, line }) => `${tool}:${line}`)).toStrictEqual([
+      'oxlint:3',
+    ]);
+
+    const both = await lint({
+      stats: false,
+      config: { provider: () => [{ path: 'a.ts', tools: ['eslint', 'oxlint'] }] },
+    });
+    expect(both.violations.map(({ tool, line }) => `${tool}:${line}`)).toStrictEqual([
+      'eslint:1',
+      'oxlint:3',
+    ]);
+  });
+
   it('passes the paths to the provider', async () => {
     const provider = vi.fn<TFileProvider>(() => []);
     await lint({ stats: false, paths: ['src'], config: { provider } });

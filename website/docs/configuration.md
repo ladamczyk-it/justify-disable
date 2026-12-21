@@ -2,9 +2,17 @@
 title: 'Configuration file reference'
 sidebar_label: 'Configuration'
 sidebar_position: 4
-description: 'Everything justify-disable.config.ts can set: custom tools and directives such as @ts-ignore, extensions, ignorePatterns and rules.'
+description: 'Everything justify-disable.config.ts can set: eslint, oxlint, stylelint and @ts-ignore tools, extensions, ignorePatterns, rules and providers.'
 keywords:
-  [justify-disable config, ts-ignore, custom directives, lint rules severity, ignorePatterns]
+  [
+    justify-disable config,
+    oxlint-disable,
+    ts-ignore,
+    custom directives,
+    lint rules severity,
+    ignorePatterns,
+    file provider,
+  ]
 ---
 
 Create `justify-disable.config.ts` (or `.js`, `.mjs`, `.cjs`) in the working directory (or any parent, up to the nearest directory containing a `package.json` or `package.yaml`) and default-export an object. Every key is optional.
@@ -23,7 +31,7 @@ export default {
 
 Both merge over the defaults:
 
-- `tools` is merged by key over `DEFAULT_TOOLS`: a new key adds a tool, an existing key (`eslint`, `stylelint`) replaces that tool. Each tool is `{ directive, reason }`: `directive` is a regex whose capture group 1 is the directive name, `reason` is tested against the comment above (delimiters included).
+- `tools` is merged by key over `DEFAULT_TOOLS`: a new key adds a tool, an existing key (`eslint`, `oxlint`, `stylelint`) replaces that tool. Each tool is `{ directive, reason }`: `directive` is a regex whose capture group 1 is the directive name, `reason` is tested against the comment above (delimiters included).
 - `extensions` is merged by key over `DEFAULT_EXTENSIONS`: a key (extension without the dot, lowercase) replaces that entry; every other extension keeps its default. Tool names must exist in `tools`, otherwise `unknown tool "<name>"` is thrown.
 
 Because a key replaces the whole entry, extending one means spreading the default. Example: also check `@ts-ignore` in TypeScript files.
@@ -101,3 +109,5 @@ interface IProvidedFile {
 ```
 
 `context.paths` is passed through exactly as given, unexpanded; interpreting it is the provider's job. An absolute path is an error.
+
+Because `oxlint` is a separate tool entry from `eslint`, a custom provider can return `tools: ['oxlint']` for Oxlint-only repositories, or `tools: ['eslint', 'oxlint']` when running Oxlint with `respectEslintDisableDirectives: true` or alongside ESLint.

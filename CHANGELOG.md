@@ -1,3 +1,11 @@
+# [1.1.0](https://github.com/ladamczyk-it/justify-disable/compare/v1.0.1...v1.1.0) (2026-12-20)
+
+
+### Features
+
+* add oxlint disable-directive support ([36aff0c](https://github.com/ladamczyk-it/justify-disable/commit/36aff0c97b0063d57de2f6438b32b67395485b9e))
+* **docs:** deploy the Docs site to justify-disable.adamczyk.ovh ([47d28bd](https://github.com/ladamczyk-it/justify-disable/commit/47d28bd020cabf8ac66c038979a0a30db7fcc690))
+
 ## [1.0.1](https://github.com/ladamczyk-it/justify-disable/compare/v1.0.0...v1.0.1) (2026-11-19)
 
 
