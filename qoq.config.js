@@ -32,13 +32,8 @@ export default {
     engine: 'oxlint',
     configs: [
       {
-        template: 'qoq-oxlint-js',
-        files: ['src/**/*.ts', 'website/src/**/*.{ts,tsx}', 'website/docusaurus.config.ts'],
-        rules,
-      },
-      {
         template: 'qoq-oxlint-ts',
-        files: ['src/**/*.ts', 'website/src/**/*.{ts,tsx}', 'website/docusaurus.config.ts'],
+        files: ['src/**/*.ts'],
         rules,
       },
       ...websiteEslint,
@@ -47,7 +42,5 @@ export default {
   future: {
     unstable_skill_docs: true,
     unstable_skill_diagrams: true,
-    unstable_skill_sheriff: true,
-    unstable_skill_review: true,
   },
 };
