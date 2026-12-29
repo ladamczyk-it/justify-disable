@@ -1,0 +1,5 @@
+name: justify-disable CodeQL config
+
+# examples/ holds intentionally invalid lint-suppression samples used to illustrate rules.
+paths-ignore:
+  - examples/**
