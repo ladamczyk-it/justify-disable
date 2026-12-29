@@ -19,7 +19,7 @@ clone:
 steps:
   # Holds only the Verdaccio token. Lifecycle scripts stay off, so no package code runs beside it.
   - name: install
-    image: node:22
+    image: node:24
     environment:
       VERDACCIO_CI_TOKEN:
         from_secret: verdaccio_ci_token
@@ -28,13 +28,13 @@ steps:
 
   # Holds no secret: the Docusaurus build loads the installed packages' code.
   - name: build
-    image: node:22
+    image: node:24
     commands:
       - npm run build --prefix website
 
   # Holds no secret and runs only find and cp: the one step that sees the served root.
   - name: deploy
-    image: node:22
+    image: node:24
     commands:
       - mkdir -p /usr/build/img/stats /tmp/charts
       - cp -a /usr/build/img/stats/. /tmp/charts/
@@ -60,7 +60,7 @@ steps:
 
   # Holds no secret and notifies IndexNow after deploy so crawlers hit live pages and <key>.txt.
   - name: indexnow
-    image: node:22
+    image: node:24
     when:
       - event: push
         branch: ${CI_REPO_DEFAULT_BRANCH}
