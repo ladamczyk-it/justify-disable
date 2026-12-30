@@ -20,3 +20,5 @@ plans/*
 !website/.npmrc
 !.claude/settings.json
 !website/.npmrc
+.qoq
+!website/.npmrc
