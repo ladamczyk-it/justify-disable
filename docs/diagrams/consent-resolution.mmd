@@ -1,0 +1,15 @@
+---
+title: Consent resolution
+---
+flowchart TD
+  accTitle: Usage stats consent resolution flow
+  accDescr: resolveConsent(ask) checks whether a config file exists, returns any stored boolean stats setting, or prompts the user when interactive (not CI and stdin/stdout TTY), writing the answer back to config and returning true or false; otherwise returns undefined.
+
+  start["resolveConsent(ask)"] --> found{"config file found?"}
+  found -->|no| undef["undefined: nothing sent or written"]
+  found -->|yes| stored{"stats stored as boolean?"}
+  stored -->|yes| use["return stored value"]
+  stored -->|no| canask{"ask, not CI, stdin and stdout TTY?"}
+  canask -->|no| undef
+  canask -->|yes| prompt["prompt, write answer to config"]
+  prompt --> answer["return true or false"]

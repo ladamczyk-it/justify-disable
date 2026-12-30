@@ -20,17 +20,7 @@
 
 <!-- qoq-artist id: consent-resolution -->
 
-```mermaid
-flowchart TD
-  start["resolveConsent(ask)"] --> found{"config file found?"}
-  found -->|no| undef["undefined: nothing sent or written"]
-  found -->|yes| stored{"stats stored as boolean?"}
-  stored -->|yes| use["return stored value"]
-  stored -->|no| canask{"ask, not CI, stdin and stdout TTY?"}
-  canask -->|no| undef
-  canask -->|yes| prompt["prompt, write answer to config"]
-  prompt --> answer["return true or false"]
-```
+![Usage stats consent resolution flow: resolveConsent checks for a config file, returns a stored boolean stats value, or prompts when interactive and writes the answer back; otherwise returns undefined.](../website/static/diagrams/consent-resolution.svg)
 
 Consent has three states: `true`, `false`, and `undefined` (never asked). A run that cannot ask (CI, no TTY, `--json`, or no config file to record the answer in) stays `undefined`: nothing is sent or written, and the next interactive run asks again. Only an answer is written back, which is what stops the asking.
 
