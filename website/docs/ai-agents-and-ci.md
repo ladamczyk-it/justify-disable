@@ -1,12 +1,15 @@
 ---
-title: 'Lint suppression guardrail for AI agents and CI'
+title: 'ESLint, Oxlint & Stylelint disable guardrail for AI & CI'
 sidebar_label: 'AI agents and CI'
 sidebar_position: 7
-description: 'Stop AI coding agents and CI merges from silencing lint errors without a reason: JSON output, exit codes, warnings and an AGENTS.md snippet.'
+description: 'Stop AI agents and CI from adding unexplained eslint-disable, oxlint-disable or stylelint-disable comments: JSON, exit codes and an AGENTS.md snippet.'
 keywords:
   [
     ai coding agent eslint-disable,
+    oxlint-disable,
+    stylelint-disable,
     agents.md,
+    claude.md,
     lint quality gate,
     ci lint check,
     eslint-disable json,
@@ -14,7 +17,7 @@ keywords:
   ]
 ---
 
-A guardrail for AI coding agents such as Claude Code, Codex or Cursor, and a gate for CI. An agent that silences a lint error with `eslint-disable` must also write down why, in a `@todo` comment a reviewer can read, and the run fails until it does.
+A guardrail for AI coding agents such as Claude Code, Codex or Cursor, and a gate for CI. An agent that silences a lint error with `eslint-disable`, `oxlint-disable` or `stylelint-disable` must also write down why, in a `@todo` comment a reviewer can read, and the run fails until it does.
 
 ## Why agents add lint disables
 
