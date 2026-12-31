@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import Head from '@docusaurus/Head';
+import Link from '@docusaurus/Link';
 import { HomePage } from '@internal/docusaurus-theme/HomePage';
 
 import { DisableAnimation } from '../components/DisableAnimation';
@@ -26,7 +27,9 @@ const FEATURES = [
     description: (
       <>
         Exit code 1 on any violation, JSON output, a JavaScript API, custom directives such as
-        @ts-ignore, and an optional check inside <a href="https://qoq.adamczyk.ovh/">qoq</a>.
+        @ts-ignore, an{' '}
+        <Link to="/docs/ai-agents-and-ci">AGENTS.md guardrail for AI agents and CI</Link>, and an
+        optional check inside <a href="https://qoq.adamczyk.ovh/">qoq</a>.
       </>
     ),
   },
